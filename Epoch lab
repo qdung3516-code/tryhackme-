@@ -1,0 +1,6 @@
+từ đầu lab đã gợi ý cho ta đây có lỗi command injection 
+Có 1 chỗ user input ta thử ;id thì thấy command được thực thi 
+Cái khó của lab này là chỗ đi tìm flag  khi đã ls -lia ở mọi chỗ
+nhưng vẫn không thấy , sau đó ta tìm được hint là dev rất thích 
+cất flag ở environtment , ta thử ;env thì thấy được flag của 
+challenge này 
