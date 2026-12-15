@@ -1,0 +1,11 @@
+Đây là lab chuyển từ user input nhập vào từ file .md thành .pdf , dữ liệu đọc được dưới scheme blob:http://your-ip/uuid
+ .then((response) => response.blob())
+ .then((data) => window.open(URL.createObjectURL(data)))
+dữ liệu dưới dạng binary
+Dùng nmap , feroxbuster thì thấy server đang mở 2 port là 80 và 5000, ở post 5000 có dir admin nhưng chỉ cho truy cập dưới
+dạng localhost:5000 từ kết nối internal
+=> phải liên quan đến SSRF để đọc dữ liệu
+ta thử html injection <h1>haha</h1> thì thấy đang được trigger , nhưng qua tag <script> để fetch hay <img src thì output
+Something went wrong>
+thử search how to render for a url , i find iframe tag use this and get flag
+<iframe> src="http://localhost:5000/admin" </iframe>
