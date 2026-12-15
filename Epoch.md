@@ -154,8 +154,6 @@ FLAG=THM{****************}
 
 <div align="center">
 
-**— Hết write-up —**
 
-*Made with ☕ by Dương Quang Dũng*
 
 </div>
