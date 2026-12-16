@@ -1,0 +1,5 @@
+Nmap và dirsearch trong lab này không ra được information gì hay , chỉ biết server mở 
+port 80 và đang dùng server apache
+Tìm ở các endpoint thì thấy server đang bị lỗi LFI khi có thể retrive được file nhập
+vào từ đường dẫn , thử trường hợp là /var/www/html , thì thấy die HACK detected => Cần dùng path traversal
+Theo đề gợi ý thì flag nằm ở root of the file system , sau 1 hồi tìm kiếm thì ra flag ở /flag.txt
