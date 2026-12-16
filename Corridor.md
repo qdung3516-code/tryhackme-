@@ -3,7 +3,7 @@
 > **Chủ đề:** Insecure Direct Object Reference (IDOR)
 > **Độ khó:** Easy
 > **Nền tảng:** [TryHackMe](https://tryhackme.com/)
-> **Tác giả write-up:** Dương Quang Dũng
+> **Tác giả write-up:** wduwdu
 > **Ngày:** 16/12/2026
 
 ---
@@ -128,6 +128,6 @@ flag{****************}
 
 **— Hết write-up —**
 
-*Made with ☕ by Dương Quang Dũng*
+*Made with ☕ by wduwdu*
 
 </div>

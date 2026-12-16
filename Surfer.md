@@ -3,7 +3,7 @@
 > **Chủ đề:** Server-Side Request Forgery (SSRF)
 > **Độ khó:** Easy
 > **Nền tảng:** [TryHackMe](https://tryhackme.com/)
-> **Tác giả write-up:** Dương Quang Dũng
+> **Tác giả write-up:** wduwdu
 > **Ngày:** 16/12/2026
 
 ---
@@ -124,6 +124,6 @@ THM{****************}
 
 **— Hết write-up —**
 
-*Made with ☕ by Dương Quang Dũng*
+*Made with ☕ by wduwdu*
 
 </div>
