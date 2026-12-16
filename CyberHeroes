@@ -1,0 +1,6 @@
+Đây là challenge mà lỗi nằm ở client-side ,nmap và dirsearch không cho ra 
+nhiều kết quả hữu ích . Có 1 page login.html nhưng không có thông tin đăng 
+nhập và khi gửi kết quả đi dường như nó không thực sự được gửi đi mà chỉ so 
+với 1 cái gì đó ở cliend sau đó bảo không được
+Ở view page source , tìm flag thì thấy credentials đã có sẵn ở đây , rev thu
+được password và login được flag 
