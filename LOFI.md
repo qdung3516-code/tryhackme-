@@ -1,6 +1,6 @@
 # 🎧 LOFI — TryHackMe Write-up
 
-> **Chủ đề:** Local File Inclusion (LFI) · Filter Bypass
+> **Chủ đề:** Local File Inclusion (LFI) · Path Traversal
 > **Độ khó:** Easy
 > **Nền tảng:** [TryHackMe](https://tryhackme.com/)
 > **Tác giả write-up:** wduwdu
@@ -10,13 +10,12 @@
 
 ## 📌 Tóm tắt (TL;DR)
 
-Trang **Lo-Fi Music** tải nội dung từng mục trong *Discography* qua tham số **`?page=...`** rồi `include()` phía server → lỗ hổng **Local File Inclusion (LFI)**.
+Trang **Lo-Fi Music** nạp nội dung các mục trong *Discography* qua một tham số đường dẫn rồi `include()` phía server → lỗ hổng **Local File Inclusion (LFI)**.
 
-Ứng dụng có một **bộ lọc ngây thơ**: khi phát hiện chuỗi traversal `../`, nó trả về thông báo *"HACKKERRR!! HACKER DETECTED..."*. Bypass bằng cách **dùng đường dẫn tuyệt đối** (không chứa `../`) để đọc file hệ thống và cuối cùng là file flag.
+Ứng dụng có **bộ lọc**: khi nhập **đường dẫn tuyệt đối** (ví dụ `/var/www/html`) thì bị chặn với thông báo *"HACKKERRR!! HACKER DETECTED..."*. Bypass bằng **path traversal** (`../`) để leo từ thư mục hiện tại về **root của filesystem**, nơi đề gợi ý chứa flag — đọc được tại **`/flag.txt`**.
 
 ```text
-?page=/etc/passwd        # xác nhận LFI
-?page=/etc/flag.txt      # đọc flag (xác nhận lại đường dẫn trong room)
+?page=../../../../../flag.txt      # leo về root, đọc /flag.txt
 ```
 
 ---
@@ -34,27 +33,29 @@ Trang **Lo-Fi Music** tải nội dung từng mục trong *Discography* qua tham
 
 ## 1. 🔍 Reconnaissance
 
-Trang **Lo-Fi Music** ("Cool beats to listen to") có một sidebar **Discography** gồm các mục: *Relax, Sleep, Chill, Coffee, Vibe, Game*.
+`nmap` + `dirsearch` **không ra thông tin gì hữu dụng** — chỉ biết server mở **port 80** và chạy **Apache**.
 
-Mỗi link dẫn tới dạng:
+Trang **Lo-Fi Music** ("Cool beats to listen to") có sidebar **Discography** gồm: *Relax, Sleep, Chill, Coffee, Vibe, Game*. Mỗi mục nạp nội dung động theo một tham số đường dẫn → điểm cần soi là chức năng include này.
 
-```text
-http://<SERVER_IP>/?page=relax.php
-```
-
-→ Nội dung được nạp động theo tham số `page`, dấu hiệu rõ của **file inclusion**.
+**Target:** `http://<SERVER_IP>`
 
 ---
 
 ## 2. 🧩 Phát hiện LFI
 
-Vì server nạp file theo `page`, thử đọc một file hệ thống quen thuộc bằng **đường dẫn tương đối**:
+Thử can thiệp vào tham số đường dẫn, thấy server **trả về đúng nội dung file được chỉ định** → xác nhận **LFI** (có thể retrieve file từ đường dẫn nhập vào).
+
+---
+
+## 3. 🚧 Bộ lọc & Bypass
+
+Thử trỏ bằng **đường dẫn tuyệt đối**:
 
 ```text
-?page=../../../../etc/passwd
+/var/www/html
 ```
 
-Kết quả: trang hiện thông báo chặn:
+Server chặn lại với thông báo:
 
 ![HACKER DETECTED](images/lofi-01-hacker-detected.png)
 
@@ -62,65 +63,52 @@ Kết quả: trang hiện thông báo chặn:
 HACKKERRR!! HACKER DETECTED. STOP HACKING YOU STINKIN HACKER!
 ```
 
-→ Có một **bộ lọc** đang chặn chuỗi traversal `../`. Nhưng việc nó phản ứng với đầu vào cho thấy `page` thực sự được xử lý ở server → LFI vẫn còn, chỉ cần vượt filter.
-
----
-
-## 3. 🚧 Bộ lọc & Bypass
-
-Bộ lọc chỉ kiểm tra (blacklist) sự xuất hiện của **`../`**. Vài hướng bypass điển hình:
-
-| Kỹ thuật | Payload |
-|----------|---------|
-| **Đường dẫn tuyệt đối** (không có `../`) | `?page=/etc/passwd` |
-| Nested traversal (nếu filter chỉ strip 1 lần) | `?page=....//....//....//etc/passwd` |
-| Encode | `?page=..%2f..%2f..%2fetc/passwd` |
-
-Với room này, cách gọn nhất là **đường dẫn tuyệt đối** — vì include không ép prefix thư mục nên `/etc/passwd` nạp trực tiếp mà không hề chứa `../` → **không trigger filter**.
+→ Bộ lọc chặn **đường dẫn tuyệt đối** (bắt đầu bằng `/`). Giải pháp: **dùng path traversal** — đường dẫn **tương đối** với `../` để đi ra ngoài thư mục web mà không bắt đầu bằng `/`, nên không bị filter tóm.
 
 ---
 
 ## 4. 💥 Khai thác
 
-Xác nhận LFI bằng `/etc/passwd`:
+Đề gợi ý **flag nằm ở root của filesystem**. Từ thư mục web hiện tại, chèn đủ số `../` để leo về `/` rồi đọc file:
 
 ```text
-http://<SERVER_IP>/?page=/etc/passwd
+http://<SERVER_IP>/?page=../../../../../flag.txt
 ```
 
-Trang trả về nội dung `/etc/passwd` (danh sách user) → **LFI thành công**, đọc được file tùy ý trên hệ thống.
+(Thêm/bớt số lượng `../` cho tới khi chạm được root — thường 4–6 lần là đủ.)
 
 ---
 
 ## 5. 🚩 Lấy Flag
 
-Đọc file flag bằng đường dẫn tuyệt đối:
+Sau một hồi dò, flag nằm tại **`/flag.txt`**:
 
 ```text
-http://<SERVER_IP>/?page=/etc/flag.txt
+http://<SERVER_IP>/?page=../../../../../flag.txt
 ```
 
-Flag xuất hiện trong nội dung trang:
+Nội dung trả về chính là flag:
 
 ```text
 THM{****************}
 ```
 
-> 🎉 Hoàn thành: vượt bộ lọc `../` bằng đường dẫn tuyệt đối để khai thác LFI và đọc file flag.
+> 🎉 Hoàn thành: vượt bộ lọc chặn đường dẫn tuyệt đối bằng **path traversal** để đọc `/flag.txt` ở root.
 
 ---
 
 ## 6. 🛡️ Bài học & Cách phòng chống
 
 ### Về kỹ thuật khai thác
-- Tham số nạp nội dung (`page`, `file`, `include`, `template`, `lang`…) luôn đáng nghi là **LFI**.
-- **Blacklist `../` là vô dụng**: bypass bằng đường dẫn tuyệt đối, nested `....//`, URL/double-URL encoding, hoặc null byte (trên PHP cũ).
-- Sau khi xác nhận LFI qua `/etc/passwd`, tìm flag ở các vị trí hay gặp: `/etc/flag.txt`, `/flag.txt`, thư mục web root, biến môi trường (`/proc/self/environ`), log poisoning để leo lên RCE.
+- Tham số nạp nội dung (`page`, `file`, `include`, `path`…) luôn đáng nghi là **LFI/Path Traversal**.
+- Khi **đường dẫn tuyệt đối bị chặn**, đổi sang **traversal tương đối** (`../`) — và ngược lại; filter thường chỉ bắt một dạng.
+- Số lượng `../` cần đủ lớn để chắc chắn về tới `/` (dư `../` ở root vẫn vô hại). Flag/CTF hay đặt ở `/flag.txt`, `/`, web root, hoặc `/home/<user>/`.
+- Các bypass khác đáng thử khi gặp filter: nested `....//`, URL/double-URL encode (`..%2f`), null byte trên PHP cũ.
 
 ### Về phía phòng thủ (Remediation)
-- **Không include file theo input người dùng.** Nếu buộc phải, dùng **allowlist** ánh xạ giá trị → file cố định (vd `relax` → `pages/relax.php`), không ghép chuỗi đường dẫn.
-- Chuẩn hoá (canonicalize) và kiểm tra đường dẫn nằm trong thư mục cho phép; từ chối mọi đường dẫn tuyệt đối và traversal — bằng **allowlist**, không phải blacklist.
-- Tắt `allow_url_include`, chạy web server với quyền tối thiểu, không để file nhạy cảm nơi tiến trình web đọc được.
+- **Không include/đọc file theo input người dùng.** Nếu buộc phải, dùng **allowlist** ánh xạ giá trị → file cố định (vd `relax` → `pages/relax.php`), không ghép chuỗi đường dẫn.
+- Canonicalize đường dẫn (resolve `../`) rồi kiểm tra kết quả **vẫn nằm trong thư mục cho phép**; từ chối cả đường dẫn tuyệt đối lẫn traversal — bằng **allowlist**, không phải blacklist kiểu "chặn chuỗi".
+- Chạy Apache/PHP với quyền tối thiểu; không đặt file nhạy cảm ở nơi tiến trình web đọc được.
 
 ---
 
