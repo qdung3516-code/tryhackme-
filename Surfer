@@ -1,0 +1,10 @@
+Hint của lab này là SSRF . Dùng nmap và feroxbuster thấy server đang mở ở port 80, cũng tìm được khá nhiều
+endpoint trong đó có /robots.txt từ đó vào 1 disallow endpoint đó là /backup/chat.txt => tìm được credentials 
+của admin : admin:admin
+Quay lại trang index và login , thấy trong recent activites flag sẽ được lấy khi access to /internal/admin.php
+tuy nhiên việc truy cập trực tiếp là không được phải qua internal , lúc này để ý thấy server đang có chức năng
+export file , dùng burp để bắt req thì thấy url đang gửi đến 127.0.0.1 => sẽ ra sao nếu truy cập /internal/admin.php
+qua req này. 
+Kết quả là lấy đươc flag 
+*Note: phải tạo req mới và dùng intercept để bắt req , nếu req được chỉnh thông qua repeater thì không lấy được flag
+vì đã chứa nội dung của trang trước dó 
