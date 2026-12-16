@@ -1,0 +1,4 @@
+Từ source , khi access vào các link có sẵn thì hiển thị căn phòng trống và không thu được bất kì thông tin gì
+Thực hiện nmap và dirsearch vào ip này cũng không có kết quả hữu dụng . Tuy nhiên đề lại gợi ý có liên quan đến IDOR
+Thử bỏ các giá trị trong href vào crackstation thì thấy đây là giá trị md5 số từ 1-13 . 
+=>Thử md5(0) rồi truy cập vào thì được flag 
