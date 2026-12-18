@@ -1,0 +1,12 @@
+UI/UX không có gì để tương tác , chủ yếu đưa về # , có /booking nhưng khi access vào
+thì respond in 404. Theo như đề bảo thì tìm cái này sẽ khá bí mật và sẽ không hiển thị
+trực tiếp. Thực hiện dirsearch ra 1 list .git (Git repository found) , cần dump từng file 
+1 trong này. Sau 1 lúc tìm kiếm thì tìm được 5 file có dữ có type zlib compressed data
+=> unzip lần lượt 5 file này và thu được flag
+ zlib-flate -uncompress < <file> | strings
+blob 238
+# Byte Lotus
+ Guest Experience Platform
+Internal staging repository for the guest app and concierge personalization
+service. Do not deploy this folder to production.
+Staging flag (remove before launch): THM{byt3_l0tus_n3v3r_f0rg3ts}
